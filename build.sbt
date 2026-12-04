@@ -1,8 +1,6 @@
 ThisBuild / organization := "net.ghoula"
 ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / versionScheme := Some("early-semver")
-ThisBuild / semanticdbEnabled := true
-ThisBuild / semanticdbVersion := scalafixSemanticdb.revision
 
 ThisBuild / licenses := List("LGPL-3.0-or-later" -> uri("https://www.gnu.org/licenses/lgpl-3.0.txt"))
 ThisBuild / homepage := Some(uri("https://github.com/hakimjonas/vaire"))
@@ -32,20 +30,13 @@ ThisBuild / publishMavenStyle := true
 ThisBuild / pomIncludeRepository := { _ => false }
 ThisBuild / Test / publishArtifact := false
 
-// Java 25
-ThisBuild / javacOptions ++= Seq("--release", "25")
-
-// Compiler flags matching Eru
-lazy val sharedScalacOptions = Seq(
-  "-feature",
-  "-Werror",
-  "-Wunused:all",
-  "-deprecation",
+// Compiler flags: the plugin supplies the shared base; each project adds its own extras.
+ThisBuild / ghoulaScalacOptionsExtra := Seq(
   "-Wrecurse-with-default",
-  "-no-indent",
   "-language:strictEquality",
   "-Yexplicit-nulls"
 )
+ThisBuild / ghoulaScalafixStrict := true
 
 // Validate quotes/splices at expansion time: the test suites exercise every
 // ExprCompiler expansion, so ill-typed trees surface in CI, not at user sites.
@@ -68,7 +59,6 @@ lazy val core = project
   .in(file("vaire-core"))
   .settings(
     name := "vaire-core",
-    scalacOptions ++= sharedScalacOptions,
     libraryDependencies ++= Seq(
       "net.ghoula" %% "rumil-parsers" % rumilVersion,
       "net.ghoula" %% "sarati" % saratiVersion,
@@ -82,7 +72,7 @@ lazy val spark = project
   .dependsOn(core)
   .settings(
     name := "vaire-spark",
-    scalacOptions ++= sharedScalacOptions.filterNot(_ == "-language:strictEquality"),
+    ghoulaScalacOptionsExtra := Seq("-Wrecurse-with-default", "-Yexplicit-nulls"),
     Test / scalacOptions ~= (_.map {
       case "-Wunused:all" => "-Wunused:imports"
       case other => other
@@ -170,7 +160,6 @@ lazy val docTool = project
   .in(file("docTool"))
   .settings(
     name := "vaire-doc-tool",
-    scalacOptions ++= sharedScalacOptions,
     publish / skip := true,
     libraryDependencies ++= Seq(
       "org.scalameta" %% "scalameta" % "4.17.4",
@@ -184,7 +173,7 @@ lazy val docTool = project
 addCommandAlias("prepare", "scalafmtAll; scalafmtSbt; core/scalafixAll; Test/compile")
 addCommandAlias(
   "check",
-  "docCoverage; referenceCheck; claimLedger; core/scalafixAll --check; scalafmtCheckAll; scalafmtSbtCheck"
+  "ghoulaCheckVersions; docCoverage; referenceCheck; claimLedger; core/scalafixAll --check; scalafmtCheckAll; scalafmtSbtCheck"
 )
 addCommandAlias("testAll", "core/Test/testFull; spark/Test/testFull; docTool/Test/testFull")
 addCommandAlias("testSlow", "spark/Test/testOnly * -- -n net.ghoula.vaire.Slow")

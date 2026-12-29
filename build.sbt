@@ -43,7 +43,7 @@ ThisBuild / ghoulaScalafixStrict := true
 ThisBuild / Test / scalacOptions += "-Xcheck-macros"
 
 // Dependencies
-val saratiVersion = "1.0.0-alpha.6"
+val saratiVersion = "1.0.0-alpha.7"
 val rumilVersion = "1.0.0-alpha.15"
 val sparkVersion = "4.2.0"
 

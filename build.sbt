@@ -163,7 +163,7 @@ lazy val docTool = project
     publish / skip := true,
     libraryDependencies ++= Seq(
       "org.scalameta" %% "scalameta" % "4.17.4",
-      "com.lihaoyi" %% "ujson" % "4.3.2",
+      "com.lihaoyi" %% "ujson" % "4.4.3",
       "org.scalatest" %% "scalatest" % "3.2.20" % Test
     ),
     Compile / run / mainClass := Some("net.ghoula.vaire.doctool.DocCoverageMain")
